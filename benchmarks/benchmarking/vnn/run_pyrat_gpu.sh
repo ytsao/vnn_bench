@@ -34,7 +34,7 @@ fi
 
 # I. Define the campaign to run.
 VNN_VERIFIER="pyrat"
-CATEGORY="sat_relu"
+CATEGORY="tllverifybench_2023"
 DEVICE="gpu"
 VERSION="$DEVICE-$CATEGORY" # Note that this is only for the naming of the output directory, we do not verify the actual version of the solver.
 CORES=1 # The number of cores used on the node.

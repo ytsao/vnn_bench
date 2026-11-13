@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#SBATCH --time=10:00:00
+#SBATCH --time=16:00:00
 #SBATCH --partition=gpu
 #SBATCH --gpus-per-node=4
 #SBATCH --nodes=2
@@ -34,7 +34,7 @@ fi
 
 # I. Define the campaign to run.
 VNN_VERIFIER="pyrat_skip"
-CATEGORY="sat_relu"
+CATEGORY="tllverifybench_2023"
 DEVICE="gpu"
 VERSION="$DEVICE-$CATEGORY" # Note that this is only for the naming of the output directory, we do not verify the actual version of the solver.
 CORES=1 # The number of cores used on the node.

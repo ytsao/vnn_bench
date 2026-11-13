@@ -1,7 +1,7 @@
 #!/bin/bash -l
-#SBATCH --time=08:30:00
+#SBATCH --time=03:30:00
 #SBATCH --partition=gpu
-#SBATCH --nodes=1
+#SBATCH --nodes=2
 #SBATCH --gpus-per-node=4
 #SBATCH --exclusive
 #SBATCH --ntasks-per-node=4 # 4 GPUs so 4 tasks per nodes.

@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#SBATCH --time=10:00:00
+#SBATCH --time=00:30:00
 #SBATCH --partition=gpu
 #SBATCH --nodes=2
 #SBATCH --gpus-per-node=4

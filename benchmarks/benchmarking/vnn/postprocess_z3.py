@@ -3,8 +3,15 @@
 
 z3's "json" output is not pure JSON: only the first couple of lines are
 JSON records (start marker + statistics), the rest is z3's raw stdout
-(constraints dump, and the final verdict word). This script parses both
+(constraints dump, and the final verdict line). This script parses both
 parts and writes one row per instance file.
+
+The verdict and runtime are printed together on the last line, e.g.
+
+    result: satruntiem: 7.281001
+    result: timeoutruntiem: 100.315001
+
+("runtiem" is a typo in the solver output; "runtime" is accepted too.)
 
 Usage:
     python3 postprocess_z3.py <root-dir> [output-dir]
@@ -15,11 +22,20 @@ holding *.json files directly (not recursively). One CSV is written per
 benchmark, named "<benchmark-dir-name>.csv".
 """
 import sys
+import re
 import json
 import csv
 from pathlib import Path
 
 STATUS_WORDS = {"sat", "unsat", "unknown", "timeout"}
+
+# Matches "result: <status>runtiem: <seconds>" (also "runtime", with or
+# without whitespace/newline between the verdict and the runtime).
+RESULT_RE = re.compile(
+    r"result:\s*(unsat|sat|unknown|timeout)\s*runti(?:me|em)\s*:\s*"
+    r"([0-9]+(?:\.[0-9]*)?(?:[eE][+-]?[0-9]+)?)",
+    re.IGNORECASE,
+)
 
 
 def parse_result_file(path):
@@ -31,6 +47,7 @@ def parse_result_file(path):
         "timeout": "",
         "datetime": "",
         "status": "unknown",
+        "runtime": "",
         "note": "",
     }
 
@@ -54,23 +71,34 @@ def parse_result_file(path):
             row["timeout"] = stats.get("timeout", "")
             row["datetime"] = stats.get("datetime", "")
 
-    # The verification verdict is the last non-empty line of the file.
+    # Verdict + runtime line ("result: satruntiem: 7.281001").
+    # If the instance was run more than once into the same file, keep the last.
+    matches = RESULT_RE.findall(text)
+    if matches:
+        status, runtime = matches[-1]
+        row["status"] = status.lower()
+        row["runtime"] = runtime
+        if len(matches) > 1:
+            row["note"] = f"{len(matches)} runs in file, kept last"
+        return row
+
+    # Older format: the verdict is a bare word on the last non-empty line.
     non_empty = [l.strip() for l in lines if l.strip()]
     if non_empty and non_empty[-1].lower() in STATUS_WORDS:
         row["status"] = non_empty[-1].lower()
+        return row
 
-    # No explicit verdict word found: classify from known failure patterns.
-    if row["status"] == "unknown" and (not non_empty or non_empty[-1].lower() not in STATUS_WORDS):
-        lower = text.lower()
-        if "segmentation fault" in lower:
-            row["status"] = "error"
-            row["note"] = "segfault"
-        elif "cancelled" in lower and "time limit" in lower:
-            row["status"] = "timeout"
-            row["note"] = "killed by scheduler (time limit)"
-        elif "unable to create step" in lower or "srun: error" in lower:
-            row["status"] = "error"
-            row["note"] = "slurm/srun error"
+    # No verdict found: classify from known failure patterns.
+    lower = text.lower()
+    if "segmentation fault" in lower:
+        row["status"] = "error"
+        row["note"] = "segfault"
+    elif "cancelled" in lower and "time limit" in lower:
+        row["status"] = "timeout"
+        row["note"] = "killed by scheduler (time limit)"
+    elif "unable to create step" in lower or "srun: error" in lower:
+        row["status"] = "error"
+        row["note"] = "slurm/srun error"
 
     return row
 
