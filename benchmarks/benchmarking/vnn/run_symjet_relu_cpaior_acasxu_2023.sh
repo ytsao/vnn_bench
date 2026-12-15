@@ -45,7 +45,13 @@ MACHINE=$(basename "$1" ".sh")
 INSTANCES_PATH="$BENCHMARKS_DIR_PATH/data/vnncomp2025_benchmarks/benchmarks/$CATEGORY/instances.csv"
 
 # II. Prepare the command lines and output directory.
-VNN_COMMAND="$VNN_WORKFLOW_PATH/../../../../turbo/build/gpu-release-local/turbo"
+# jet_solver of the jet repository (built with `cmake --workflow --preset gpu-release` in jet/).
+# JET_SOLVER=<path> overrides it.
+VNN_COMMAND="${JET_SOLVER:-$VNN_WORKFLOW_PATH/../../../../jet/build/gpu-release/solver/jet_solver}"
+if [ -z "$DRY_RUN" ] && [ ! -x "$VNN_COMMAND" ]; then
+  echo "jet_solver not found: $VNN_COMMAND (build it in jet/ with: cmake --workflow --preset gpu-release)"
+  exit 1
+fi
 OUTPUT_DIR="$BENCHMARKS_DIR_PATH/campaign/$MACHINE/$VNN_VERIFIER-$VERSION"
 mkdir -p $OUTPUT_DIR
 
