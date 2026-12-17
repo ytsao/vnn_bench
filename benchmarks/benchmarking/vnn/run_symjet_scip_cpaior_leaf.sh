@@ -65,7 +65,11 @@ fi
 
 # Resources of one experiment (one GPU): a quarter of the CPU cores and of the memory of a node.
 # The SCIP workers are processes, each needs its own core: -scip_threads = cores - 2 (the other two for the
+<<<<<<< HEAD
 # main thread of jet_solver and the dispatcher of SCIP). Set CORES_PER_NODE to the number of physical cores if
+=======
+# main thread of turbo and the dispatcher of SCIP). Set CORES_PER_NODE to the number of physical cores if
+>>>>>>> 6e722ab (update)
 # hyperthreading is on.
 TASKS_PER_NODE=4
 CORES_PER_NODE=${CORES_PER_NODE:-${SLURM_CPUS_ON_NODE:-$(nproc)}}
@@ -91,6 +95,7 @@ fi
 JET_OPTIONS="$PROP $SPLIT $UNDER"
 
 # III. Prepare the command lines and output directory.
+<<<<<<< HEAD
 # jet_solver of the jet repository (built with `cmake --workflow --preset gpu-release` in jet/; the SCIP worker
 # of -under scip needs SCIP 10 with exact solving, found by CMake). JET_SOLVER=<path> overrides it.
 VNN_COMMAND="${JET_SOLVER:-$VNN_WORKFLOW_PATH/../../../../jet/build/gpu-release/solver/jet_solver}"
@@ -98,6 +103,9 @@ if [ -z "$DRY_RUN" ] && [ ! -x "$VNN_COMMAND" ]; then
   echo "jet_solver not found: $VNN_COMMAND (build it in jet/ with: cmake --workflow --preset gpu-release)"
   exit 1
 fi
+=======
+VNN_COMMAND="$VNN_WORKFLOW_PATH/../../../../turbo/build/gpu-release-local/turbo"
+>>>>>>> 6e722ab (update)
 OUTPUT_DIR="$BENCHMARKS_DIR_PATH/campaign/$MACHINE/$VNN_VERIFIER-$VERSION"
 WORKFLOW_COPY="$OUTPUT_DIR/$(basename "$VNN_WORKFLOW_PATH")"
 mkdir -p $OUTPUT_DIR
@@ -130,9 +138,15 @@ lshw -json > $WORKFLOW_COPY/hardware-"$MACHINE".json 2> /dev/null || true
 
 # IV. Run the experiments in parallel.
 # The `parallel` command spawns one `srun` command per experiment, which executes the verifier with the right resources.
+<<<<<<< HEAD
 #  * `set -o pipefail;`: the exit value in the job log is that of jet_solver when it fails (a crash), not only that of dump.py.
 #  * `timeout -s KILL <timeout + 60 s>`: a hard limit on the experiment, as the timeout of jet_solver is only checked
 #    between the nodes of the search (the SCIP workers end when jet_solver does: their socket closes).
+=======
+#  * `set -o pipefail;`: the exit value in the job log is that of turbo when it fails (a crash), not only that of dump.py.
+#  * `timeout -s KILL <timeout + 60 s>`: a hard limit on the experiment, as the timeout of turbo is only checked
+#    between the nodes of the search (the SCIP workers end when turbo does: their socket closes).
+>>>>>>> 6e722ab (update)
 COMMANDS_LOG="$WORKFLOW_COPY/jobs.log"
 PARALLEL_FLAGS="--verbose --no-run-if-empty --rpl '{} uq()' -k --colsep , -j $NUM_PARALLEL_EXPERIMENTS --resume --joblog $COMMANDS_LOG"
 if [ -n "$DRY_RUN" ]; then PARALLEL_FLAGS="$PARALLEL_FLAGS --dry-run"; fi

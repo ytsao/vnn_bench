@@ -1,5 +1,13 @@
 #!/bin/bash -l
+<<<<<<< HEAD
+<<<<<<<< HEAD:benchmarks/benchmarking/vnn/run_symjet_abs_cpaior_cersyve.sh
 #SBATCH --time=02:00:00
+========
+#SBATCH --time=05:00:00
+>>>>>>>> 6e722ab (update):benchmarks/benchmarking/vnn/run_symjet_cpaior_malbeware.sh
+=======
+#SBATCH --time=02:00:00
+>>>>>>> 6e722ab (update)
 #SBATCH --partition=gpu
 #SBATCH --nodes=2
 #SBATCH --gpus-per-node=4
@@ -37,8 +45,22 @@ if [ -n "$2" ]; then
 fi
 
 # I. Define the campaign to run.
+<<<<<<< HEAD
+<<<<<<<< HEAD:benchmarks/benchmarking/vnn/run_symjet_abs_cpaior_cersyve.sh
 VNN_VERIFIER="sym-jet-abs"
 CATEGORY="cersyve"
+========
+VNN_VERIFIER="sym-jet"
+CATEGORY="malbeware"
+>>>>>>>> 6e722ab (update):benchmarks/benchmarking/vnn/run_symjet_cpaior_malbeware.sh
+=======
+<<<<<<<< HEAD:benchmarks/benchmarking/vnn/run_symjet_relu_abs_cpaior_cersyve.sh
+VNN_VERIFIER="sym-jet-relu-abs"
+========
+VNN_VERIFIER="sym-jet-abs"
+>>>>>>>> 6e722ab (update):benchmarks/benchmarking/vnn/run_symjet_abs_cpaior_cersyve.sh
+CATEGORY="cersyve"
+>>>>>>> 6e722ab (update)
 VERSION="gpu-${CATEGORY}-batch" # Note that this is only for the naming of the output directory, we do not verify the actual version of the solver.
 CORES=1 # The number of cores used on the node.
 MACHINE=$(basename "$1" ".sh")
@@ -75,4 +97,16 @@ lshw -json > $OUTPUT_DIR/$(basename "$VNN_WORKFLOW_PATH")/hardware-"$MACHINE".js
 # III. Run the experiments in parallel.
 # The `parallel` command spawns one `srun` command per experiment, which executes the orca verifier with the right resources.
 COMMANDS_LOG="$OUTPUT_DIR/$(basename "$VNN_WORKFLOW_PATH")/jobs.log"
+<<<<<<< HEAD
+<<<<<<<< HEAD:benchmarks/benchmarking/vnn/run_symjet_abs_cpaior_cersyve.sh
 parallel --verbose --no-run-if-empty --rpl '{} uq()' -k --colsep ',' -j $NUM_PARALLEL_EXPERIMENTS --resume --joblog $COMMANDS_LOG $SRUN_COMMAND $VNN_COMMAND -s -v -i -timeout_s {3} -arch jet -jet_affine v2 -jet_symbolic -jet_backward spec -jet_linear auto -jet_bwd_clip -split_on input -jet_var_select abs -abs_beta 0.5 -abs_psi std -abs_grad interval -abs_dive_count on -value_order indomain_split -disable_simplify -vnnlib_path ${BENCHMARKS_DIR_PATH}/data/vnncomp2025_benchmarks/benchmarks/${CATEGORY}/{2} -onnx_path ${BENCHMARKS_DIR_PATH}/data/vnncomp2025_benchmarks/benchmarks/${CATEGORY}/{1} '2>&1' '|' python3 $DUMP_PY_PATH $OUTPUT_DIR $VNN_VERIFIER {1} {2} {3} :::: $INSTANCES_PATH
+========
+parallel --verbose --no-run-if-empty --rpl '{} uq()' -k --colsep ',' -j $NUM_PARALLEL_EXPERIMENTS --resume --joblog $COMMANDS_LOG $SRUN_COMMAND $VNN_COMMAND -s -v -i -timeout_s {3} -arch jet -jet_affine v2 -jet_symbolic -jet_backward spec -jet_linear auto -jet_bwd_clip -split_on input -jet_var_select maxdom -value_order indomain_split -disable_simplify -vnnlib_path ${BENCHMARKS_DIR_PATH}/data/vnncomp2025_benchmarks/benchmarks/${CATEGORY}/{2} -onnx_path ${BENCHMARKS_DIR_PATH}/data/vnncomp2025_benchmarks/benchmarks/${CATEGORY}/{1} '2>&1' '|' python3 $DUMP_PY_PATH $OUTPUT_DIR $VNN_VERIFIER {1} {2} {3} :::: $INSTANCES_PATH
+>>>>>>>> 6e722ab (update):benchmarks/benchmarking/vnn/run_symjet_cpaior_malbeware.sh
+=======
+<<<<<<<< HEAD:benchmarks/benchmarking/vnn/run_symjet_relu_abs_cpaior_cersyve.sh
+parallel --verbose --no-run-if-empty --rpl '{} uq()' -k --colsep ',' -j $NUM_PARALLEL_EXPERIMENTS --resume --joblog $COMMANDS_LOG $SRUN_COMMAND $VNN_COMMAND -s -v -i -timeout_s {3} -arch jet -jet_affine v2 -jet_symbolic -jet_backward spec -jet_linear auto -jet_bwd_clip -split_on relu -relu_order abs -relu_score smear -relu_leaf input -jet_var_select abs -abs_beta 0.5 -abs_psi std -abs_grad interval -abs_dive_count on -value_order indomain_split -disable_simplify -vnnlib_path ${BENCHMARKS_DIR_PATH}/data/vnncomp2025_benchmarks/benchmarks/${CATEGORY}/{2} -onnx_path ${BENCHMARKS_DIR_PATH}/data/vnncomp2025_benchmarks/benchmarks/${CATEGORY}/{1} '2>&1' '|' python3 $DUMP_PY_PATH $OUTPUT_DIR $VNN_VERIFIER {1} {2} {3} :::: $INSTANCES_PATH
+========
+parallel --verbose --no-run-if-empty --rpl '{} uq()' -k --colsep ',' -j $NUM_PARALLEL_EXPERIMENTS --resume --joblog $COMMANDS_LOG $SRUN_COMMAND $VNN_COMMAND -s -v -i -timeout_s {3} -arch jet -jet_affine v2 -jet_symbolic -jet_backward spec -jet_linear auto -jet_bwd_clip -split_on input -jet_var_select abs -abs_beta 0.5 -abs_psi std -abs_grad interval -abs_dive_count on -value_order indomain_split -disable_simplify -vnnlib_path ${BENCHMARKS_DIR_PATH}/data/vnncomp2025_benchmarks/benchmarks/${CATEGORY}/{2} -onnx_path ${BENCHMARKS_DIR_PATH}/data/vnncomp2025_benchmarks/benchmarks/${CATEGORY}/{1} '2>&1' '|' python3 $DUMP_PY_PATH $OUTPUT_DIR $VNN_VERIFIER {1} {2} {3} :::: $INSTANCES_PATH
+>>>>>>>> 6e722ab (update):benchmarks/benchmarking/vnn/run_symjet_abs_cpaior_cersyve.sh
+>>>>>>> 6e722ab (update)
